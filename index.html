@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Daily Health Routine (Enhanced)</title>
+    <meta name="theme-color" content="#06b6d4" />
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+        :root {
+            --accent1: #06b6d4;
+            --accent2: #0ea5a4;
+            --bg: #f0f9ff;
+        }
+
+        [data-theme="dark"] {
+            background: #0b1220;
+            color: #e6eef7;
+        }
+
+        body {
+            font-family: Inter, system-ui;
+            background: linear-gradient(180deg, #f0f9ff 0%, #e8f3ff 100%);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 28px rgba(13, 42, 68, 0.08);
+        }
+
+        [data-theme="dark"] .glass {
+            background: rgba(8, 12, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: none;
+        }
+
+        .accent-grad {
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            color: white;
+        }
+
+        .draggable {
+            touch-action: none;
+            user-select: none;
+        }
+
+        /* ========== RESPONSIVE UPDATES ========== */
+
+        /* Header adjustments */
+        header {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header>div:first-child {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        header>div:last-child {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        #btnNotify,
+        #installBtn,
+        #themeBtn {
+            white-space: nowrap;
+            font-size: 0.875rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        /* Main layout grid - responsive */
+        .layout-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Routes section - improved responsiveness */
+        #routesList {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .route-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            margin-bottom: 8px;
+            background: white;
+        }
+
+        .route-item input {
+            flex: 1;
+            min-width: 0;
+            /* Allow input to shrink */
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .route-item button {
+            flex-shrink: 0;
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            background: white;
+            font-size: 0.75rem;
+        }
+
+        /* Schedule section - improved responsiveness */
+        .schedule-item {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            margin-bottom: 12px;
+            background: white;
+        }
+
+        .schedule-item .timeInp {
+            width: 90px;
+            flex-shrink: 0;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .schedule-item .labelInp {
+            flex: 1;
+            min-width: 120px;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            font-size: 0.875rem;
+        }
+
+        .schedule-item button {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            background: white;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        /* Alarms section */
+        .alarm-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            margin-bottom: 12px;
+            background: white;
+        }
+
+        .alarm-item>div:first-child {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .alarm-item button {
+            flex-shrink: 0;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            background: white;
+            font-size: 0.75rem;
+        }
+
+        /* Button group improvements */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: fit-content;
+            white-space: nowrap;
+        }
+
+        /* Medium screens (tablets) */
+        @media (min-width: 768px) {
+            .layout-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            header>div:last-child {
+                justify-content: flex-start;
+            }
+        }
+
+        /* Large screens (desktop) */
+        @media (min-width: 1024px) {
+            .layout-grid {
+                grid-template-columns: 280px 1fr 320px;
+            }
+
+            header>div:last-child {
+                justify-content: flex-end;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            header>div:last-child {
+                justify-content: flex-start;
+            }
+
+            #btnNotify,
+            #installBtn,
+            #themeBtn {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.6rem;
+            }
+
+            .schedule-item {
+                flex-direction: column;
+            }
+
+            .schedule-item .timeInp,
+            .schedule-item .labelInp {
+                width: 100%;
+            }
+
+            .schedule-item .button-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4" data-theme="light">
+
+    <header class="flex items-center justify-between mb-4">
+        <div>
+            <h1 class="text-2xl font-extrabold">Daily Health Routine</h1>
+            <p class="text-xs text-slate-600">Editable · Drag&Drop · PWA · Dark mode</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-sm">
+                <input id="langToggle" type="checkbox" /> বাংলা
+            </label>
+            <button id="themeBtn" class="px-3 py-2 rounded-lg border">Dark</button>
+            <button id="btnNotify" class="px-3 py-2 rounded-lg border">Enable Notifications</button>
+            <button id="installBtn" class="px-3 py-2 rounded-lg border hidden">Install</button>
+        </div>
+    </header>
+
+    <main class="layout-grid gap-4">
+
+        <!-- LEFT: Routes -->
+        <aside class="glass p-4 rounded-xl">
+            <div class="flex items-center justify-between">
+                <h2 id="routesTitle" class="font-semibold">Routes / Days</h2>
+                <div class="flex gap-2">
+                    <button id="importBtn" class="px-2 py-1 rounded-md border text-sm">Import</button>
+                    <button id="exportBtn" class="px-2 py-1 rounded-md border text-sm">Export</button>
+                    <button id="addRoute" class="px-2 py-1 rounded-md accent-grad text-sm">Add</button>
+                </div>
+            </div>
+            <p id="routesHint" class="text-xs text-slate-500 mt-2">Tap to edit, drag to reorder.</p>
+            <div id="routesList" class="mt-3 space-y-2"></div>
+        </aside>
+
+        <!-- CENTER: Schedule -->
+        <section class="glass p-4 rounded-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="scheduleTitle" class="font-semibold">Schedule</h3>
+                <div class="flex items-center gap-2">
+                    <select id="daySelect" class="border rounded-lg p-2 bg-white"></select>
+                    <button id="addEvent" class="px-3 py-2 rounded-md bg-emerald-500 text-white text-sm">Add Event</button>
+                </div>
+            </div>
+
+            <div id="scheduleArea" class="space-y-3"></div>
+
+            <div class="mt-4 flex gap-2">
+                <button id="saveDay" class="flex-1 px-4 py-2 rounded-lg accent-grad">Save</button>
+                <button id="clearDay" class="px-4 py-2 rounded-lg border">Clear</button>
+            </div>
+        </section>
+
+        <!-- RIGHT: Alarms -->
+        <aside class="glass p-4 rounded-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="alarmsTitle" class="font-semibold">Alarms & Storage</h3>
+                <button id="clearAll" class="px-2 py-1 rounded-md border text-sm">Clear</button>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">Alarms play sound and show notification (if allowed).</p>
+
+            <div id="alarmsList" class="mt-4 text-sm"></div>
+
+            <div class="mt-4">
+                <label class="text-xs"><input id="backgroundCheck" type="checkbox">Enable 1-minute background check (while PWA runs)</label>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- audio (online sound) -->
+    <audio id="alarmSound" preload="auto">
+        <source src="https://actions.google.com/sounds/v1/alarms/medium_bell_ringing_near.ogg" type="audio/ogg">
+        <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+    </audio>
+
+    <script>
+        /* ---------- App data & keys ---------- */
+        const ROUTES_KEY = 'dh_routes_enh';
+        const SCHED_KEY = 'dh_sched_enh';
+        const ALARMS_KEY = 'dh_alarms_enh';
+
+        let routes = JSON.parse(localStorage.getItem(ROUTES_KEY) || 'null') || ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        let schedules = JSON.parse(localStorage.getItem(SCHED_KEY) || '{}');
+        let alarms = JSON.parse(localStorage.getItem(ALARMS_KEY) || '[]');
+
+        const alarmSound = document.getElementById('alarmSound');
+
+        /* ---------- Helpers ---------- */
+        function $(q) { return document.querySelector(q); }
+        function $all(q) { return Array.from(document.querySelectorAll(q)); }
+        function persist() { localStorage.setItem(ROUTES_KEY, JSON.stringify(routes)); localStorage.setItem(SCHED_KEY, JSON.stringify(schedules)); localStorage.setItem(ALARMS_KEY, JSON.stringify(alarms)); }
+
+        /* ---------- Text / localization ---------- */
+        const TXT = {
+            en: {
+                routes: 'Routes / Days', add: 'Add', import: 'Import', export: 'Export',
+                schedule: 'Schedule', addEvent: 'Add Event', save: 'Save', clear: 'Clear',
+                alarms: 'Alarms & Storage', clearAll: 'Clear All',
+                enableNot: 'Enable Notifications', install: 'Install', bgCheck: 'Enable 1-minute background check (while PWA runs)'
+            },
+            bn: {
+                routes: 'রুট / দিন', add: 'যোগ করুন', import: 'ইমপোর্ট', export: 'বাহির',
+                schedule: 'সিডিউল', addEvent: 'ইভেন্ট যোগ', save: 'সংরক্ষণ', clear: 'মুছুন',
+                alarms: 'অ্যালার্ম ও স্টোরেজ', clearAll: 'সব মুছুন',
+                enableNot: 'নোটিফিকেশন অন করুন', install: 'ইনস্টল', bgCheck: '১ মিনিট ব্যাকগ্রাউন্ড চেক চালু (PWA চালু থাকলে)'
+            }
+        };
+        let lang = 'en';
+        $('#langToggle').addEventListener('change', e => { lang = e.target.checked ? 'bn' : 'en'; applyText(); });
+        function applyText() {
+            $('#routesTitle').textContent = TXT[lang].routes;
+            $('#addRoute').textContent = TXT[lang].add;
+            $('#importBtn').textContent = TXT[lang].import;
+            $('#exportBtn').textContent = TXT[lang].export;
+            $('#scheduleTitle').textContent = TXT[lang].schedule;
+            $('#addEvent').textContent = TXT[lang].addEvent;
+            $('#saveDay').textContent = TXT[lang].save;
+            $('#clearDay').textContent = TXT[lang].clear;
+            $('#alarmsTitle').textContent = TXT[lang].alarms;
+            $('#clearAll').textContent = TXT[lang].clearAll;
+            $('#btnNotify').textContent = TXT[lang].enableNot;
+            $('#installBtn').textContent = TXT[lang].install;
+            // background check label
+            document.querySelector('label[for="backgroundCheck"]')?.remove();
+            // keep inline text (we already set it next to checkbox)
+        }
+        applyText();
+
+        /* ---------- Render routes (with drag & drop) ---------- */
+        const routesList = $('#routesList');
+        const daySelect = $('#daySelect');
+        const scheduleArea = $('#scheduleArea');
+        const alarmsList = $('#alarmsList');
+
+        function renderRoutes() {
+            routesList.innerHTML = '';
+            routes.forEach((r, idx) => {
+                const el = document.createElement('div');
+                el.className = 'route-item draggable';
+                el.setAttribute('draggable', 'true');
+                el.dataset.idx = idx;
+                el.innerHTML = `
+      <input data-i="${idx}" class="flex-1 p-2 rounded border bg-white" value="${r}">
+      <button data-del="${idx}" class="px-2 py-1 rounded border text-red-600">🗑</button>
+    `;
+                routesList.appendChild(el);
+            });
+            attachRouteHandlers();
+            renderDaySelect();
+        }
+
+        /* Drag & drop reorder (native) */
+        let dragSrc = null;
+        function attachRouteHandlers() {
+            $all('[data-i]').forEach(inp => {
+                inp.onchange = e => {
+                    const i = parseInt(e.target.dataset.i, 10);
+                    routes[i] = e.target.value || 'Day ' + (i + 1);
+                    persist(); renderDaySelect();
+                };
+            });
+            $all('[data-del]').forEach(b => {
+                b.onclick = () => {
+                    const i = parseInt(b.dataset.del, 10);
+                    if (!confirm('Delete "' + routes[i] + '"?')) return;
+                    routes.splice(i, 1);
+                    // optionally remove schedule for that name
+                    // delete schedules[routes[i]];
+                    persist(); renderRoutes();
+                };
+            });
+
+            // drag/drop
+            $all('[draggable="true"]').forEach(el => {
+                el.ondragstart = e => { dragSrc = el; el.classList.add('opacity-60'); e.dataTransfer.effectAllowed = 'move'; };
+                el.ondragend = e => { el.classList.remove('opacity-60'); dragSrc = null; };
+                el.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('ring-2', 'ring-slate-300'); };
+                el.ondragleave = e => { el.classList.remove('ring-2', 'ring-slate-300'); };
+                el.ondrop = e => {
+                    e.preventDefault(); el.classList.remove('ring-2', 'ring-slate-300');
+                    if (!dragSrc) return;
+                    const from = parseInt(dragSrc.dataset.idx, 10);
+                    const to = parseInt(el.dataset.idx, 10);
+                    const item = routes.splice(from, 1)[0];
+                    routes.splice(to, 0, item);
+                    persist();
+                    renderRoutes();
+                };
+            });
+        }
+
+        /* ---------- Day select & schedule ---------- */
+        function renderDaySelect() {
+            daySelect.innerHTML = '';
+            routes.forEach(r => {
+                const o = document.createElement('option'); o.value = r; o.textContent = r;
+                daySelect.appendChild(o);
+            });
+
+            // Set default day to today
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+            const todayExists = routes.some(day => day.toLowerCase() === today.toLowerCase());
+
+            if (todayExists) {
+                // Find the exact match (case-insensitive)
+                const exactDay = routes.find(day => day.toLowerCase() === today.toLowerCase());
+                daySelect.value = exactDay;
+            } else if (routes.length > 0) {
+                daySelect.value = routes[0];
+            }
+
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            const day = daySelect.value;
+            const arr = schedules[day] || [
+                { t: '06:30', label: 'Wake + warm water' },
+                { t: '06:45', label: 'Morning exercise' },
+                { t: '07:15', label: 'Breakfast' },
+                { t: '13:30', label: 'Lunch' },
+                { t: '17:00', label: 'Evening workout' },
+                { t: '20:00', label: 'Dinner' },
+                { t: '22:30', label: 'Sleep' }
+            ];
+            scheduleArea.innerHTML = '';
+            arr.forEach((ev, i) => {
+                const box = document.createElement('div');
+                box.className = 'schedule-item';
+                box.innerHTML = `
+      <input class="timeInp" data-idx="${i}" value="${ev.t}">
+      <input class="labelInp" data-idx="${i}" value="${ev.label}">
+      <div class="button-group">
+        <button data-alarm="${i}" class="px-3 py-2 rounded border text-sm">Alarm</button>
+        <button data-del="${i}" class="px-2 py-2 rounded border text-sm text-red-600">Del</button>
+      </div>
+    `;
+                scheduleArea.appendChild(box);
+            });
+
+            // handlers
+            $all('[data-del]').forEach(b => b.onclick = () => {
+                const idx = parseInt(b.dataset.del, 10);
+                arr.splice(idx, 1);
+                schedules[day] = arr; persist(); renderSchedule();
+            });
+            $all('[data-alarm]').forEach(b => b.onclick = () => {
+                const i = parseInt(b.dataset.alarm, 10);
+                scheduleAlarmForDay(day, arr[i].t, arr[i].label);
+            });
+            $all('.timeInp').forEach(inp => inp.onchange = () => {
+                const i = parseInt(inp.dataset.idx, 10);
+                arr[i].t = inp.value; schedules[day] = arr; persist();
+            });
+            $all('.labelInp').forEach(inp => inp.onchange = () => {
+                const i = parseInt(inp.dataset.idx, 10);
+                arr[i].label = inp.value; schedules[day] = arr; persist();
+            });
+
+            window._dayEvents = arr;
+        }
+
+        /* ---------- Alarms scheduling (best-effort web approach) ---------- */
+        function scheduleAlarmForDay(day, timeStr, label) {
+            const now = new Date();
+            const [h, m] = (timeStr || '00:00').split(':').map(x => parseInt(x, 10));
+            // determine next date for that day name based on routes order
+            const desired = routes.findIndex(r => r.toLowerCase() === day.toLowerCase());
+            const todayIdx = (new Date()).getDay() - 1; // Mon=0
+            let daysForward = 0;
+            if (desired >= 0) daysForward = (desired - todayIdx + 7) % 7;
+            let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+            target.setDate(target.getDate() + daysForward);
+            if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 7);
+
+            const alarmObj = { id: Date.now(), day, time: timeStr, label, when: target.getTime() };
+            // schedule timeout (works while page open)
+            const delay = alarmObj.when - Date.now();
+            if (delay > 0) {
+                alarmObj.timer = setTimeout(() => fireAlarm(alarmObj), delay);
+            } else {
+                // fallback immediate
+                setTimeout(() => fireAlarm(alarmObj), 1000);
+            }
+            alarms.push(alarmObj);
+            persist(); renderAlarms();
+            alert('Alarm set for ' + new Date(alarmObj.when).toLocaleString());
+        }
+
+        function fireAlarm(a) {
+            try {
+                if (Notification.permission === 'granted') {
+                    navigator.serviceWorker?.getRegistration().then(reg => {
+                        if (reg && reg.showNotification) {
+                            reg.showNotification(a.label || 'Routine Reminder', { body: `${a.day} ${a.time}`, tag: 'routine-' + a.id });
+                        } else {
+                            new Notification(a.label || 'Routine Reminder', { body: `${a.day} ${a.time}` });
+                        }
+                    });
+                } else {
+                    alert('Alarm: ' + a.label + ' — ' + a.time);
+                }
+            } catch (e) { console.warn(e); }
+            // play sound (online)
+            try { alarmSound.currentTime = 0; alarmSound.play().catch(() => { }); } catch (e) { }
+            // remove alarm from list
+            alarms = alarms.filter(x => x.id !== a.id);
+            persist(); renderAlarms();
+        }
+
+        /* restore in-page timers on load */
+        function restoreInPageAlarms() {
+            alarms.forEach(a => {
+                if (a.when > Date.now()) {
+                    const delay = a.when - Date.now();
+                    a.timer = setTimeout(() => fireAlarm(a), delay);
+                }
+            });
+        }
+
+        /* minute-based background check (when enabled) */
+        let bgCheckInterval = null;
+        function startBackgroundCheck() {
+            stopBackgroundCheck();
+            bgCheckInterval = setInterval(() => {
+                const now = Date.now();
+                alarms.forEach(a => {
+                    if (a.when <= now) {
+                        // fire immediately
+                        fireAlarm(a);
+                    }
+                });
+            }, 60 * 1000); // every minute
+        }
+        function stopBackgroundCheck() { if (bgCheckInterval) clearInterval(bgCheckInterval); bgCheckInterval = null; }
+
+        /* ---------- UI Buttons ---------- */
+        $('#addRoute').onclick = () => {
+            const n = prompt('New route name', 'New Day');
+            if (!n) return;
+            routes.push(n); persist(); renderRoutes();
+        };
+        $('#addEvent').onclick = () => {
+            const t = prompt('Time (HH:MM)', '21:00');
+            const label = prompt('Label', 'New Event');
+            if (!t || !label) return;
+            const day = daySelect.value;
+            schedules[day] = schedules[day] || [];
+            schedules[day].push({ t, label });
+            persist(); renderSchedule();
+        };
+        $('#saveDay').onclick = () => { alert('Saved'); };
+        $('#clearDay').onclick = () => {
+            if (!confirm('Clear schedule for ' + daySelect.value + '?')) return;
+            schedules[daySelect.value] = []; persist(); renderSchedule();
+        };
+        $('#clearAll').onclick = () => {
+            if (!confirm('Clear ALL data?')) return;
+            localStorage.removeItem(ROUTES_KEY); localStorage.removeItem(SCHED_KEY); localStorage.removeItem(ALARMS_KEY);
+            routes = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']; schedules = {}; alarms = []; persist(); renderRoutes(); renderDaySelect(); renderAlarms();
+        };
+
+        $('#exportBtn').onclick = () => {
+            const payload = { routes, schedules, alarms };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'dh_backup.json'; a.click(); URL.revokeObjectURL(url);
+        };
+        $('#importBtn').onclick = () => {
+            const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+            inp.onchange = () => {
+                const f = inp.files[0]; if (!f) return;
+                const r = new FileReader();
+                r.onload = e => {
+                    try {
+                        const p = JSON.parse(e.target.result);
+                        if (p.routes) routes = p.routes;
+                        if (p.schedules) schedules = p.schedules;
+                        if (p.alarms) alarms = p.alarms;
+                        persist(); renderRoutes(); renderDaySelect(); renderAlarms(); alert('Imported');
+                    } catch (err) { alert('Invalid JSON'); }
+                };
+                r.readAsText(f);
+            };
+            inp.click();
+        };
+
+        $('#btnNotify').onclick = async () => {
+            if (!('Notification' in window)) return alert('Notifications not supported');
+            const p = await Notification.requestPermission();
+            alert('Permission: ' + p);
+        };
+
+        /* Background check toggle */
+        $('#backgroundCheck').onchange = (e) => {
+            if (e.target.checked) startBackgroundCheck(); else stopBackgroundCheck();
+        };
+
+        /* Theme toggle */
+        $('#themeBtn').onclick = () => {
+            const root = document.body;
+            if (root.getAttribute('data-theme') === 'dark') { root.setAttribute('data-theme', 'light'); $('#themeBtn').textContent = 'Dark'; }
+            else { root.setAttribute('data-theme', 'dark'); $('#themeBtn').textContent = 'Light'; }
+        };
+
+        /* Day select change */
+        daySelect.onchange = () => renderSchedule();
+
+        /* ---------- Alarms list render ---------- */
+        function renderAlarms() {
+            alarmsList.innerHTML = '';
+            if (!alarms.length) { alarmsList.textContent = 'No alarms scheduled'; return; }
+            alarms.slice().sort((a, b) => a.when - b.when).forEach(a => {
+                const el = document.createElement('div');
+                el.className = 'alarm-item';
+                el.innerHTML = `<div><div class="font-semibold">${a.label}</div><div class="text-xs text-slate-500">${new Date(a.when).toLocaleString()}</div></div>
+      <div><button data-cancel="${a.id}" class="px-2 py-1 rounded border">Cancel</button></div>`;
+                alarmsList.appendChild(el);
+            });
+            $all('[data-cancel]').forEach(b => b.onclick = () => {
+                const id = parseInt(b.dataset.cancel, 10);
+                const found = alarms.find(x => x.id === id);
+                if (found && found.timer) clearTimeout(found.timer);
+                alarms = alarms.filter(x => x.id !== id); persist(); renderAlarms();
+            });
+        }
+
+        /* ---------- PWA install prompt handling ---------- */
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            $('#installBtn').classList.remove('hidden');
+        });
+        $('#installBtn').onclick = async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            $('#installBtn').classList.add('hidden');
+        };
+
+        /* ---------- Service worker registration (for cache + notifications) ---------- */
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(reg => {
+                console.log('sw registered', reg);
+            }).catch(err => console.warn('sw failed', err));
+        }
+
+        /* ---------- init ---------- */
+        renderRoutes(); renderDaySelect(); renderSchedule(); renderAlarms(); restoreInPageAlarms();
+
+        /* expose for debug */
+        window._DH = { routes, schedules, alarms, persist };
+
+        /* ---------- end of main app ---------- */
+    </script>
+
+    <!-- ===== service worker file embedded as JS blob and registered if needed ===== -->
+    <script>
+        /* Create a service worker file (sw.js) dynamically when running on filesystem or http.
+           This keeps single-file deliverable: it will create sw.js at runtime using blob.
+        */
+        (async function createSW() {
+            const swCode = `
+    const CACHE_NAME = 'dh-cache-v1';
+    const ASSETS = ['./','index.html'];
+    self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS))); });
+    self.addEventListener('activate', e => { self.clients.claim(); });
+    // respond from cache first
+    self.addEventListener('fetch', e => {
+      if (e.request.method !== 'GET') return;
+      e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request)));
+    });
+    // allow showNotification from the page via postMessage
+    self.addEventListener('message', event => {
+      const d = event.data;
+      if (!d) return;
+      if (d.type === 'showNotification') {
+        self.registration.showNotification(d.title || 'Routine', { body: d.body || '', tag: d.tag || 'routine' });
+      }
+    });
+  `;
+            try {
+                // create sw.js via blob and write into same origin using fetch+data: (some browsers allow importing blob URL instead)
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const url = URL.createObjectURL(blob);
+                // try to register using blob URL fallback (some browsers block blob sw registration) — we already registered 'sw.js' earlier; if it fails, re-register with blob
+                if ('serviceWorker' in navigator) {
+                    try {
+                        await navigator.serviceWorker.getRegistration('sw.js');
+                    } catch (err) { }
+                    // attempt to register blob as sw (will fail on some browsers)
+                    try {
+                        await navigator.serviceWorker.register(url);
+                        console.log('Service worker registered from blob');
+                    } catch (err) {
+                        console.log('Blob SW registration failed (likely already registered):', err);
+                    }
+                }
+            } catch (e) { console.warn('createSW error', e); }
+        })();
+    </script>
+
+</body>
+
+</html>
